@@ -19,17 +19,18 @@ SCEN_LABELS = {"Eco": "Éco", "Equilibre": "Équilibré", "Escales": "Escales"}
 def neo4j_conf():
     try:
         s = st.secrets["neo4j"]
-        return s["uri"], s["user"], s["password"]
+        return s["uri"], s["user"], s["password"], s.get("database")
     except Exception:
         pass
     if os.getenv("NEO4J_URI"):
-        return os.getenv("NEO4J_URI"), os.getenv("NEO4J_USER", "neo4j"), os.getenv("NEO4J_PASSWORD", "")
+        return (os.getenv("NEO4J_URI"), os.getenv("NEO4J_USER", "neo4j"), os.getenv("NEO4J_PASSWORD", ""),
+                os.getenv("NEO4J_DATABASE") or None)
     return None
 
 
 @st.cache_data(ttl=300, show_spinner="Lecture du graphe Neo4j...")
-def graph_from_neo4j(uri, user, pwd):
-    return mc.load_neo4j(uri, user, pwd)
+def graph_from_neo4j(uri, user, pwd, database=None):
+    return mc.load_neo4j(uri, user, pwd, database)
 
 
 @st.cache_data(show_spinner=False)

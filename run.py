@@ -39,7 +39,7 @@ def main():
 
     with GraphDatabase.driver(uri, auth=(user, pwd)) as driver:
         driver.verify_connectivity()
-        with driver.session() as session:
+        with driver.session(database=os.getenv("NEO4J_DATABASE") or None) as session:
             if "--reset" in sys.argv:
                 session.run("MATCH (n) DETACH DELETE n").consume()
                 print("Base vidée.")

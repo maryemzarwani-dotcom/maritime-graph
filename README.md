@@ -74,7 +74,7 @@ Onglets : fiche navire, carte des routes et escales, alertes et contraintes (mé
 1. Créer une base gratuite sur [Neo4j Aura](https://neo4j.com/cloud/platform/aura-graph-database/) et noter l'URI et le mot de passe.
 2. Charger les données dans Aura depuis votre PC :
    ```powershell
-   $env:NEO4J_URI="neo4j+s://<id>.databases.neo4j.io"; $env:NEO4J_USER="neo4j"; $env:NEO4J_PASSWORD="<mot-de-passe>"
+   $env:NEO4J_URI="neo4j+s://<id>.databases.neo4j.io"; $env:NEO4J_USER="<NEO4J_USERNAME>"; $env:NEO4J_PASSWORD="<mot-de-passe>"; $env:NEO4J_DATABASE="<NEO4J_DATABASE>"
    python run.py --reset
    ```
 3. Pousser le dépôt sur GitHub, puis sur [share.streamlit.io](https://share.streamlit.io) : *Create app* → dépôt `maritime-graph`, branche `main`, fichier principal `app.py`.
@@ -82,8 +82,9 @@ Onglets : fiche navire, carte des routes et escales, alertes et contraintes (mé
    ```toml
    [neo4j]
    uri = "neo4j+s://<id>.databases.neo4j.io"
-   user = "neo4j"
-   password = "<mot-de-passe>"
+   user = "<NEO4J_USERNAME du fichier Aura>"
+   password = "<NEO4J_PASSWORD du fichier Aura>"
+   database = "<NEO4J_DATABASE du fichier Aura>"
    ```
 5. Déployer : l'URL `https://<nom>.streamlit.app` est celle à remettre.
 
