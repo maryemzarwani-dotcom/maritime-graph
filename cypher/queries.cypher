@@ -75,3 +75,9 @@ WITH z, collect(DISTINCT l.id) AS legs, collect(DISTINCT r.name) AS regs
 WHERE z.risk_level >= $minRisk OR size(regs) > 0
 RETURN z.name AS zone, z.risk_level AS risque_meteo, z.hazard AS danger, legs, regs
 ORDER BY risque_meteo DESC
+
+// Q:q4_speed_limits - Étapes soumises à une limite de vitesse (entrée du modèle d'optimisation)
+MATCH (:Route {id: $routeId})-[:HAS_LEG]->(l:Leg)-[:CROSSES]->(z:WeatherZone)<-[:APPLIES_TO]-(r:Regulation)
+WHERE r.max_speed_kn IS NOT NULL
+RETURN l.id AS etape, z.name AS zone, r.name AS reglementation, r.max_speed_kn AS vitesse_max_noeuds
+ORDER BY etape

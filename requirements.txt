@@ -1,1 +1,5 @@
 neo4j>=5.20,<6
+ortools>=9.10
+streamlit>=1.51
+plotly>=5.24
+pandas>=2.0

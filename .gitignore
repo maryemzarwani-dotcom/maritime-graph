@@ -7,3 +7,5 @@ venv/
 .vscode/
 neo4j-data/
 neo4j-logs/
+
+.streamlit/secrets.toml

@@ -45,8 +45,9 @@ def main():
                 print("Base vidée.")
 
             if "--no-load" not in sys.argv:
-                for stmt in split_statements((BASE / "cypher" / "graph.cypher").read_text(encoding="utf-8")):
-                    session.run(stmt).consume()
+                for fname in ("graph.cypher", "cruise.cypher"):
+                    for stmt in split_statements((BASE / "cypher" / fname).read_text(encoding="utf-8")):
+                        session.run(stmt).consume()
                 n = session.run("MATCH (n) RETURN count(n) AS n").single()["n"]
                 r = session.run("MATCH ()-[r]->() RETURN count(r) AS n").single()["n"]
                 print(f"Graphe chargé : {n} noeuds, {r} relations.\n")

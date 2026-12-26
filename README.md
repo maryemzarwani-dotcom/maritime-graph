@@ -38,7 +38,8 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 # 3. Charger le graphe et exécuter les requêtes
-python run.py --reset
+python run.py --reset          # charge graph.cypher + cruise.cypher
+python optimize.py             # optimisation vitesse/consommation/horaires (3 scénarios)
 ```
 
 Variables d'environnement (voir `.env.example`) : `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`.
@@ -57,14 +58,53 @@ Options : `--reset` (vide la base avant chargement), `--no-load` (n'exécute que
 
 Paramètres : `imo`, `routeId`, `ukc` (marge sous quille, m), `minRisk` (seuil de risque météo). Dans Neo4j Browser : `:param imo => '9300001'`.
 
+## Tableau de bord (Streamlit)
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+L'application lit le graphe dans Neo4j si des identifiants sont fournis (`.streamlit/secrets.toml`, voir `.streamlit/secrets.toml.example`, ou variables `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`). Sinon, ou si Neo4j est injoignable, elle bascule sur un jeu de données de démonstration identique à `cypher/*.cypher`.
+
+Onglets : fiche navire, carte des routes et escales, alertes et contraintes (météo, réglementation, ports), ports compatibles, optimisation (scénarios comparés + scénario personnalisé avec plafond de CO2), description du modèle.
+
+### Déploiement en ligne (URL consultable à distance)
+
+1. Créer une base gratuite sur [Neo4j Aura](https://neo4j.com/cloud/platform/aura-graph-database/) et noter l'URI et le mot de passe.
+2. Charger les données dans Aura depuis votre PC :
+   ```powershell
+   $env:NEO4J_URI="neo4j+s://<id>.databases.neo4j.io"; $env:NEO4J_USER="neo4j"; $env:NEO4J_PASSWORD="<mot-de-passe>"
+   python run.py --reset
+   ```
+3. Pousser le dépôt sur GitHub, puis sur [share.streamlit.io](https://share.streamlit.io) : *Create app* → dépôt `maritime-graph`, branche `main`, fichier principal `app.py`.
+4. Dans *Advanced settings* → *Secrets*, coller :
+   ```toml
+   [neo4j]
+   uri = "neo4j+s://<id>.databases.neo4j.io"
+   user = "neo4j"
+   password = "<mot-de-passe>"
+   ```
+5. Déployer : l'URL `https://<nom>.streamlit.app` est celle à remettre.
+
+## Paquebot et optimisation
+
+`cypher/cruise.cypher` ajoute un paquebot (MS Mare Nostrum, 3 500 passagers), la croisière Marseille - Gênes - Radès - Marseille et une limite de vitesse en zone protégée. `optimize.py` (OR-Tools CP-SAT) choisit la vitesse de chaque étape pour arbitrer carburant, confort et temps à terre, sous contraintes d'horaires et de réglementation. Trois scénarios sont comparés (Éco, Équilibré, Escales). Les paramètres économiques sont illustratifs ; `load_from_neo4j()` lit les entrées dans le graphe (à valider sur votre base).
+
 ## Structure
 
 ```
 .
 ├── cypher/
 │   ├── graph.cypher      # contraintes + données
+│   ├── cruise.cypher     # paquebot + croisière + limite de vitesse
 │   └── queries.cypher    # requêtes métier
 ├── run.py                # chargement + exécution
+├── optimize.py           # modèle d'optimisation (OR-Tools)
+├── maritime_core.py      # accès aux données + logique métier
+├── app.py                # tableau de bord Streamlit
+├── .streamlit/           # thème + exemple de secrets
+├── docs/poster_maritime_graph.pdf
 ├── docker-compose.yml
 ├── requirements.txt
 └── .env.example
